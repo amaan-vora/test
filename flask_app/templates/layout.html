@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HR Assistant – {% block title %}{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sidebar-w: 268px;
+    --sidebar-collapsed-w: 56px;
+    --bg: #f7f7f8;
+    --surface: #ffffff;
+    --border: #e4e4e7;
+    --text-primary: #18181b;
+    --text-secondary: #71717a;
+    --text-muted: #a1a1aa;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --user-bubble: #2563eb;
+    --user-text: #ffffff;
+    --assistant-bubble: #f4f4f5;
+    --assistant-text: #18181b;
+    --danger: #dc2626;
+    --radius: 12px;
+    --transition: 220ms ease;
+    --font: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Layout shell ────────────────────────────────────────────────────────── */
+  .shell {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ─────────────────────────────────────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 12px;
+    transition: width var(--transition), min-width var(--transition), padding var(--transition);
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .sidebar.collapsed {
+    width: var(--sidebar-collapsed-w);
+    min-width: var(--sidebar-collapsed-w);
+    padding: 20px 8px;
+  }
+
+  /* Brand */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: white;
+    font-size: 16px;
+  }
+  .brand-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    transition: opacity var(--transition);
+  }
+  .sidebar.collapsed .brand-name { opacity: 0; width: 0; }
+
+  /* Nav */
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background var(--transition), color var(--transition);
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: var(--bg); color: var(--text-primary); }
+  .nav-item.active { background: #eff6ff; color: var(--accent); }
+  .nav-item .icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    width: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-item .label {
+    transition: opacity var(--transition), width var(--transition);
+  }
+  .sidebar.collapsed .nav-item .label { opacity: 0; width: 0; overflow: hidden; }
+
+  /* New chat button */
+  .new-chat-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 9px 10px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background var(--transition);
+    width: 100%;
+    text-align: left;
+  }
+  .new-chat-btn:hover { background: var(--accent-hover); }
+  .new-chat-btn .label {
+    transition: opacity var(--transition), width var(--transition);
+  }
+  .sidebar.collapsed .new-chat-btn .label { opacity: 0; width: 0; overflow: hidden; }
+
+  /* Toggle button */
+  .toggle-btn {
+    position: absolute;
+    top: 22px;
+    right: -13px;
+    width: 26px;
+    height: 26px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--text-secondary);
+    z-index: 20;
+    box-shadow: var(--shadow-sm);
+    transition: background var(--transition), color var(--transition);
+  }
+  .toggle-btn:hover { background: var(--bg); color: var(--text-primary); }
+
+  /* Footer */
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity var(--transition);
+  }
+  .sidebar.collapsed .sidebar-footer { opacity: 0; }
+
+  /* ── Main content area ───────────────────────────────────────────────────── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* ── Page content slot ───────────────────────────────────────────────────── */
+  .page-content {
+    flex: 1;
+    overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar {% if sidebar_collapsed %}collapsed{% endif %}" id="sidebar">
+
+    <!-- Toggle -->
+    <form method="POST" style="display:contents">
+      <button type="submit" name="toggle_sidebar" value="1" class="toggle-btn" title="Toggle sidebar">
+        {% if sidebar_collapsed %}›{% else %}‹{% endif %}
+      </button>
+    </form>
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-icon">🏥</div>
+      <span class="brand-name">HR Assistant</span>
+    </div>
+
+    <!-- Nav -->
+    <nav class="nav">
+      <a href="{{ url_for('chatbot_page') }}"
+         class="nav-item {% if current_page == 'chatbot' %}active{% endif %}">
+        <span class="icon">💬</span>
+        <span class="label">Chatbot</span>
+      </a>
+      <a href="{{ url_for('important_page') }}"
+         class="nav-item {% if current_page == 'important' %}active{% endif %}">
+        <span class="icon">ℹ️</span>
+        <span class="label">Important Info</span>
+      </a>
+    </nav>
+
+    <!-- New chat -->
+    {% if current_page == "chatbot" %}
+    <form method="POST" style="display:contents">
+      <button type="submit" name="new_chat" value="1" class="new-chat-btn">
+        <span class="icon" style="font-size:14px">✦</span>
+        <span class="label">New Chat</span>
+      </button>
+    </form>
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+      Advanced Analytics &amp; Solutions<br>
+      Information Services © 2025
+    </div>
+
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="page-content">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+</div>
+</body>
+</html>
